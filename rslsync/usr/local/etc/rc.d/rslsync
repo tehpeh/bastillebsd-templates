@@ -1,0 +1,36 @@
+  #!/bin/sh
+#
+# PROVIDE: rslsync
+# REQUIRE: LOGIN DAEMON NETWORKING
+# KEYWORD: shutdown
+#
+# To enable rslsync, add this line to your /etc/rc.conf:
+#
+# rslsync_enable="YES"
+#
+# And optionally these line:
+#
+# rslsync_user="username" # Default is "rslsync"
+# rslsync_bin="/path/to/rslsync" # Default is "/usr/local/bin/rslsync"
+# rslsync_storage="/var/db/rslsync"
+# rslsync_webui_listen="0.0.0.0:8888" # Default is "127.0.0.1:8888"
+
+. /etc/rc.subr
+
+name="rslsync"
+rcvar="rslsync_enable"
+
+load_rc_config $name
+
+required_files=$rslsync_bin
+
+: ${rslsync_enable="NO"}
+: ${rslsync_user="rslsync"}
+: ${rslsync_bin="/usr/local/bin/rslsync"}
+: ${rslsync_storage="/var/db/rslsync"}
+: ${rslsync_webui_listen="127.0.0.1:8888"}
+
+command=$rslsync_bin
+command_args="--storage ${rslsync_storage} --webui.listen ${rslsync_webui_listen}"
+
+run_rc_command "$1"

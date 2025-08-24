@@ -1,0 +1,38 @@
+ARG USER="rslsync"
+ARG GROUP="rslsync"
+ARG PREFIX="/usr/local"
+ARG INSTALL_DIR="${PREFIX}/bin/"
+ARG STORAGE_DIR="/var/db/rslsync"
+
+# Download, verify, extract, and install
+CMD fetch --mirror https://download-cdn.resilio.com/2.8.1.1390/freebsd/x64/0/resilio-sync_freebsd_x64.tar.gz
+CMD md5 --check=b33d710f26223dae7afb6b72853f8823 resilio-sync_freebsd_x64.tar.gz || exit
+CMD tar -xzf resilio-sync_freebsd_x64.tar.gz
+CMD install -d ${INSTALL_DIR}
+CMD install rslsync ${INSTALL_DIR}
+
+# Create user 
+CMD pw usershow ${USER} || pw useradd ${USER} -c "Resilio Sync Daemon" -u 817 -d /nonexistent -s /usr/sbin/nologin
+
+# Create and chown storage dir
+CMD mkdir -p ${STORAGE_DIR}
+CMD chown -R ${USER}:${GROUP} ${STORAGE_DIR}
+
+# Copy rc script
+CP usr /
+
+# Add sysrc
+SYSRC rslsync_enable=YES
+SYSRC rslsync_user=${USER}
+SYSRC rslsync_group=${GROUP}
+SYSRC rslsync_storage=${STORAGE_DIR}
+
+# Start service
+SERVICE rslsync start
+
+# Custom settings: 
+# Mount a dir to sync
+# MOUNT /storage/sync usr/local/rslsync-folders nullfs rw 0 0
+# Open ports if using NAT
+# RDR tcp 8888 8888
+# RDR tcp 55555 55555

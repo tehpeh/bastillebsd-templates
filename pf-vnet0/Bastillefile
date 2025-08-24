@@ -1,0 +1,3 @@
+CP etc /
+SYSRC pf_enable=YES
+SERVICE pf start
