@@ -36,3 +36,6 @@ SERVICE rslsync start
 # Open ports if using NAT
 # RDR tcp 8888 8888
 # RDR tcp 55555 55555
+# RDR udp 55555 55555
+# Tell rslsync its external port
+# rslsync -> advanced -> power user preferences -> external_port = 55555
